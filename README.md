@@ -54,23 +54,14 @@ Installed the Wazuh agent (4.14.11) on a second Ubuntu VM via the official APT r
 
 | Attack type | Rule(s) fired | Evidence |
 |---|---|---|
-| Classic brute force (one user, many passwords) | 5712 — level 10, built-in Wazuh rule | `screenshots/03-spraytest-18attempts.png` |
-| Password spray — non-existent usernames | 100101 — custom rule | `screenshots/03-mixed-test-100101-fired.png` |
-| Password spray — valid usernames, wrong password | 100102 — custom rule | `screenshots/03-legituser-test-100102-fired.png` |
+| Classic brute force (one user, many passwords) | 5712 level 10, built-in Wazuh rule | `screenshots/03-spraytest-18attempts.png` |
+| Password spray: non-existent usernames | 100101 custom rule | `screenshots/03-mixed-test-100101-fired.png` |
+| Password spray: valid usernames, wrong password | 100102 custom rule | `screenshots/03-legituser-test-100102-fired.png` |
 
 **Custom detection rules**
+Wazuh's default ruleset detects repeated SSH failures from one source IP, it works, but I feel like it would be more realistic if I could distinguish between Classic brute force on a single account versus Password spray on many different accounts, stealthier technique. Because Attacker knows multiple failed password will trigger an alert. Therefore, I wrote two custom rules to close that gap, using Wazuh's `different_user`/`different_srcuser` correlation tags, which no default rule in this ruleset uses. The full rules are committed in [`rules/local_rules.xml`](rules/local_rules.xml).
 
-Wazuh's default ruleset detects repeated SSH failures from one source IP,
-but doesn't distinguish *how* an attacker is failing — one account being
-hammered (classic brute force) versus many different accounts being tried
-once each (password spray), which is the more realistic, stealthier
-technique. I wrote two custom rules to close that gap, using Wazuh's
-`different_user`/`different_srcuser` correlation tags, which no default
-rule in this ruleset uses. The full rules are committed in
-[`rules/local_rules.xml`](rules/local_rules.xml).
-
-Both were tested against live Hydra attacks and confirmed firing with
-real dashboard/alerts.json evidence, not just loaded without error.
+Both were tested against live Hydra attacks and confirmed firing with real dashboard/alerts.json evidence.
 
 
 **Problems encountered and solutions**
