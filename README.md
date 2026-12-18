@@ -66,27 +66,8 @@ hammered (classic brute force) versus many different accounts being tried
 once each (password spray), which is the more realistic, stealthier
 technique. I wrote two custom rules to close that gap, using Wazuh's
 `different_user`/`different_srcuser` correlation tags, which no default
-rule in this ruleset uses:
-
-\`\`\`xml
-<rule id="100101" level="10" frequency="4" timeframe="120">
-  <if_matched_sid>5710</if_matched_sid>
-  <same_source_ip />
-  <different_srcuser />
-  <description>SSH password spray: multiple different (non-existent) usernames attempted from the same source IP</description>
-  <mitre><id>T1110.003</id></mitre>
-  <group>authentication_failures,</group>
-</rule>
-
-<rule id="100102" level="10" frequency="4" timeframe="120">
-  <if_matched_sid>5760</if_matched_sid>
-  <same_source_ip />
-  <different_user />
-  <description>SSH password spray: multiple different valid usernames attempted (wrong password) from the same source IP</description>
-  <mitre><id>T1110.003</id></mitre>
-  <group>authentication_failures,</group>
-</rule>
-\`\`\`
+rule in this ruleset uses. The full rules are committed in
+[`rules/local_rules.xml`](rules/local_rules.xml).
 
 Both were tested against live Hydra attacks and confirmed firing with
 real dashboard/alerts.json evidence, not just loaded without error.
